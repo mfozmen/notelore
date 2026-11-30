@@ -198,6 +198,28 @@ void main() {
       expect(note(), contains('- 2026-10-21 08:30: Kahve siparişi\n'));
     });
 
+    test('the reminder is found by its words in any form, not one exact phrase (#946)', () {
+      call('add_reminder', {
+        'slug': 'alisveris',
+        'at': '2026-10-22 19:00',
+        'text': 'Tüketici hakem heyetine başvur',
+      });
+      final moved = call('change_reminder', {
+        'slug': 'alisveris',
+        'reminder': 'hakem heyeti başvurusu',
+        'at': '2026-10-23 19:00',
+      }) as Map;
+      expect(moved['reminder'], '- 2026-10-23 19:00: Tüketici hakem heyetine başvur');
+    });
+
+    test('adding a reminder the note already has asks to move it instead (#946)', () {
+      expect(
+        call('add_reminder', {'slug': 'alisveris', 'at': '2026-10-23 09:00', 'text': 'market'}),
+        startsWith("not added: 'alisveris' already has the reminder 2026-10-20 09:00: Market"),
+      );
+      expect(note(), isNot(contains('2026-10-23')));
+    });
+
     test('remove_reminder moves the one reminder to the archive', () {
       final removed = call('remove_reminder', {'slug': 'alisveris', 'reminder': 'Market'}) as Map;
       expect(removed['reminder'], '- 2026-10-20 09:00: Market');
