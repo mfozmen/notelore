@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -326,7 +327,17 @@ class Harness {
       ),
       // A light app-lock hash, worked out right here: tests need no isolates.
       lockIterations: 10,
-      offThread: <R>(work) async => work(),
+      offThread: <R>(work) async {
+        // Run here, but only work the real isolate could take: an unsendable
+        // capture (a Future through `this`) fails as on the device.
+        final port = RawReceivePort();
+        try {
+          port.sendPort.send(work);
+        } finally {
+          port.close();
+        }
+        return work();
+      },
       driveAuth: auth,
       localModels: localModels,
       remoteFor: (_) => remote,
@@ -623,6 +634,15 @@ class FakeReminders implements ReminderNotifier {
   var grant = false;
   var asked = 0;
 
+  /// When set, the system's question stays open until it completes.
+  Completer<void>? answering;
+
+  /// Thrown by ask() only: the system could not put its question.
+  Exception? askFails;
+
+  /// Like macOS, which may refuse to queue a notification before it is allowed.
+  var refuseUnallowed = false;
+
   /// Thrown by every call, like a platform that cannot notify.
   Exception? fail;
 
@@ -647,6 +667,8 @@ class FakeReminders implements ReminderNotifier {
   Future<bool> ask() async {
     _check();
     asked++;
+    if (askFails case final error?) throw error;
+    await answering?.future;
     return allowed = grant;
   }
 
@@ -659,6 +681,7 @@ class FakeReminders implements ReminderNotifier {
   @override
   Future<void> schedule(DueReminder reminder, ReminderActions actions) async {
     _check();
+    if (refuseUnallowed && !allowed) throw PlatformException(code: 'not allowed');
     scheduled.add(reminder);
     this.actions.add(actions);
     pending[reminder.id] = reminder.text;
