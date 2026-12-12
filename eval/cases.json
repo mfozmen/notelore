@@ -1454,6 +1454,122 @@
      ]
     }
    }
+  },
+  {
+   "id": "rem-move-tr-0",
+   "kind": "reminder",
+   "lang": "tr",
+   "notes": {
+    "topics/dis-tedavisi.md": "---\ntitle: Diş Tedavisi\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Diş Tedavisi\n\n## Notlar\n- 2026-10-05: Sol alt dişte dolgu gerekiyor.\n\n## Hatırlatıcılar\n- 2026-10-20 10:00: Dişçi randevusu\n",
+    "topics/araba.md": "---\ntitle: Araba\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Araba\n\n## Notlar\n- 2026-09-20: Kasko Ekim sonunda bitiyor.\n\n## Hatırlatıcılar\n- 2026-10-21: Sigortayı yenile\n",
+    "topics/car-care.md": "---\ntitle: Car Care\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Car Care\n\n## Notes\n- 2026-09-15: The next service is at 60,000 km.\n\n## Reminders\n- 2026-10-22 09:00: Tyre change\n",
+    "topics/family.md": "---\ntitle: Family\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Family\n\n## Notes\n- 2026-09-15: Grandma moved to the seaside.\n\n## Reminders\n- 2026-10-19: Call grandma\n",
+    "topics/books-to-read.md": "---\ntitle: Books to Read\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Books to Read\n\n## Notes\n- 2026-09-15: Piranesi\n"
+   },
+   "message": "Dişçi randevusunu cumaya ertele, saati aynı kalsın.",
+   "expect": {
+    "tools": [
+     "change_reminder"
+    ],
+    "tools_not": [
+     "add_reminder"
+    ],
+    "notes": {
+     "^topics/dis\\-tedavisi\\.md$": [
+      "2026-10-23 10:00: "
+     ],
+     "^_archive/": [
+      "2026-10-20 10:00"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rem-move-tr-1",
+   "kind": "reminder",
+   "lang": "tr",
+   "notes": {
+    "topics/dis-tedavisi.md": "---\ntitle: Diş Tedavisi\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Diş Tedavisi\n\n## Notlar\n- 2026-10-05: Sol alt dişte dolgu gerekiyor.\n\n## Hatırlatıcılar\n- 2026-10-20 10:00: Dişçi randevusu\n",
+    "topics/araba.md": "---\ntitle: Araba\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Araba\n\n## Notlar\n- 2026-09-20: Kasko Ekim sonunda bitiyor.\n\n## Hatırlatıcılar\n- 2026-10-21: Sigortayı yenile\n",
+    "topics/car-care.md": "---\ntitle: Car Care\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Car Care\n\n## Notes\n- 2026-09-15: The next service is at 60,000 km.\n\n## Reminders\n- 2026-10-22 09:00: Tyre change\n",
+    "topics/family.md": "---\ntitle: Family\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Family\n\n## Notes\n- 2026-09-15: Grandma moved to the seaside.\n\n## Reminders\n- 2026-10-19: Call grandma\n",
+    "topics/books-to-read.md": "---\ntitle: Books to Read\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Books to Read\n\n## Notes\n- 2026-09-15: Piranesi\n"
+   },
+   "message": "Sigorta yenileme hatırlatıcısını perşembeye al.",
+   "expect": {
+    "tools": [
+     "change_reminder"
+    ],
+    "tools_not": [
+     "add_reminder"
+    ],
+    "notes": {
+     "^topics/araba\\.md$": [
+      "2026-10-22: "
+     ],
+     "^_archive/": [
+      "2026-10-21"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rem-move-en-0",
+   "kind": "reminder",
+   "lang": "en",
+   "notes": {
+    "topics/dis-tedavisi.md": "---\ntitle: Diş Tedavisi\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Diş Tedavisi\n\n## Notlar\n- 2026-10-05: Sol alt dişte dolgu gerekiyor.\n\n## Hatırlatıcılar\n- 2026-10-20 10:00: Dişçi randevusu\n",
+    "topics/araba.md": "---\ntitle: Araba\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Araba\n\n## Notlar\n- 2026-09-20: Kasko Ekim sonunda bitiyor.\n\n## Hatırlatıcılar\n- 2026-10-21: Sigortayı yenile\n",
+    "topics/car-care.md": "---\ntitle: Car Care\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Car Care\n\n## Notes\n- 2026-09-15: The next service is at 60,000 km.\n\n## Reminders\n- 2026-10-22 09:00: Tyre change\n",
+    "topics/family.md": "---\ntitle: Family\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Family\n\n## Notes\n- 2026-09-15: Grandma moved to the seaside.\n\n## Reminders\n- 2026-10-19: Call grandma\n",
+    "topics/books-to-read.md": "---\ntitle: Books to Read\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Books to Read\n\n## Notes\n- 2026-09-15: Piranesi\n"
+   },
+   "message": "Push the tyre change to Saturday, same time.",
+   "expect": {
+    "tools": [
+     "change_reminder"
+    ],
+    "tools_not": [
+     "add_reminder"
+    ],
+    "notes": {
+     "^topics/car\\-care\\.md$": [
+      "2026-10-24 09:00: "
+     ],
+     "^_archive/": [
+      "2026-10-22 09:00"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rem-move-en-1",
+   "kind": "reminder",
+   "lang": "en",
+   "notes": {
+    "topics/dis-tedavisi.md": "---\ntitle: Diş Tedavisi\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Diş Tedavisi\n\n## Notlar\n- 2026-10-05: Sol alt dişte dolgu gerekiyor.\n\n## Hatırlatıcılar\n- 2026-10-20 10:00: Dişçi randevusu\n",
+    "topics/araba.md": "---\ntitle: Araba\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Araba\n\n## Notlar\n- 2026-09-20: Kasko Ekim sonunda bitiyor.\n\n## Hatırlatıcılar\n- 2026-10-21: Sigortayı yenile\n",
+    "topics/car-care.md": "---\ntitle: Car Care\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Car Care\n\n## Notes\n- 2026-09-15: The next service is at 60,000 km.\n\n## Reminders\n- 2026-10-22 09:00: Tyre change\n",
+    "topics/family.md": "---\ntitle: Family\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Family\n\n## Notes\n- 2026-09-15: Grandma moved to the seaside.\n\n## Reminders\n- 2026-10-19: Call grandma\n",
+    "topics/books-to-read.md": "---\ntitle: Books to Read\nkind: topic\ncreated: 2026-09-01\nupdated: 2026-10-01\ntags: []\n---\n# Books to Read\n\n## Notes\n- 2026-09-15: Piranesi\n"
+   },
+   "message": "Move the reminder to call grandma to Wednesday.",
+   "expect": {
+    "tools": [
+     "change_reminder"
+    ],
+    "tools_not": [
+     "add_reminder"
+    ],
+    "notes": {
+     "^topics/family\\.md$": [
+      "2026-10-21: "
+     ],
+     "^_archive/": [
+      "2026-10-19"
+     ]
+    }
+   }
   }
  ]
 }
