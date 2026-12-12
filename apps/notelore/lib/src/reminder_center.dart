@@ -199,19 +199,23 @@ class ReminderCenter extends ChangeNotifier {
   /// first today while that time is still to come. Each is this device's own,
   /// never sent to Google Calendar.
   Future<List<DueReminder>> _briefs(DateTime now, {required bool private}) async {
-    final notes = root;
     DateTime at(DateTime day) =>
         DateTime(day.year, day.month, day.day, briefAt ~/ 60, briefAt % 60);
     final from = at(now).isAfter(now) ? now : now.add(const Duration(days: 1));
     final s = strings();
     return [
-      for (final day in await offThread(() => morningBriefs(notes, from: from)))
+      for (final day in await _briefDays(root, from))
         if (private)
           _brief(at(day.day), 'Notelore', s.briefHidden)
         else
           _brief(at(day.day), s.briefTitle, _briefText(day, s)),
     ];
   }
+
+  // Its own function: a closure here shares its context with `at`, which holds
+  // `this`, and a Future in it cannot go to the other isolate.
+  Future<List<MorningBrief>> _briefDays(String notes, DateTime from) =>
+      offThread(() => morningBriefs(notes, from: from));
 
   DueReminder _brief(DateTime at, String title, String text) =>
       DueReminder(stableId('brief\n${at.toIso8601String()}\n$text'), at, title, text, brief: true);
@@ -242,10 +246,12 @@ class ReminderCenter extends ChangeNotifier {
     if (device == null) return;
     final wasAllowed = remindersAllowed;
     try {
-      var allowed = await device.isAllowed();
+      final allowed = await device.isAllowed();
       if (!allowed && ask && due.isNotEmpty && !_askedReminders) {
         _askedReminders = true;
-        allowed = await device.ask();
+        // Not awaited: the system's question stays open until the user
+        // answers it, and the turn that added the reminder must not wait.
+        unawaited(_askReminders(device));
       }
       remindersAllowed = allowed;
       final (:done, :snooze) = actionLabels();
@@ -255,6 +261,17 @@ class ReminderCenter extends ChangeNotifier {
     } finally {
       if (remindersAllowed != wasAllowed) notifyListeners(); // Settings shows it
     }
+  }
+
+  Future<void> _askReminders(ReminderNotifier device) async {
+    try {
+      remindersAllowed = await device.ask();
+    } on Exception {
+      return; // no notifications here: the reminders stay in the notes
+    }
+    notifyListeners(); // Settings shows it
+    // macOS may have refused to queue them while it was still asking.
+    if (remindersAllowed!) await refreshReminders(ask: false);
   }
 
   /// Writes the coming reminders as events in Notelore's calendar; only on a

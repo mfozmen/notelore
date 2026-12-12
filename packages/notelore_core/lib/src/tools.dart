@@ -13,7 +13,8 @@
 ///   when asked again.
 /// - `add_note_entry(slug, text, kind?)`: appends a dated entry under Notes; the
 ///   result names each open todo of the note the entry shares a word with.
-/// - `add_todo(slug, text, due?, kind?)` / `complete_todo(slug, number, kind?)`.
+/// - `add_todo(slug, text, due?, kind?)` / `complete_todo(slug, number, kind?)`; a todo
+///   that repeats an open one is not added, the result says how to tick that one.
 /// - `add_reminder(slug, at, text, kind?)`: `at` is `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`;
 ///   appended under Reminders, which the app turns into notifications.
 /// - `change_reminder(slug, reminder, at?, text?, repeat?, kind?)` /
@@ -224,11 +225,7 @@ final toolRegistry = List<NoteTool>.unmodifiable([
       'Add an open todo; due is the due date if the user gave one.',
       _schema(['slug', 'text'], {'slug': _slug, 'text': _string, 'due': _date, 'kind': _kind}),
     ),
-    (t, a) => t._write(
-      t._path(a['slug'], a.kind),
-      (path) =>
-          notes.addTodo(path, a['text'], due: Toolbox._due(a.optional('due')), today: t.today),
-    ),
+    (t, a) => t._addTodo(t._path(a['slug'], a.kind), a['text'], Toolbox._due(a.optional('due'))),
     activity: Activity.writing,
     slimDescription: 'Add an open todo; due if the user gave a date.',
   ),
@@ -283,19 +280,21 @@ final toolRegistry = List<NoteTool>.unmodifiable([
         },
       ),
     ),
-    (t, a) => t._write(t._path(a['slug'], a.kind), (path) {
-      final repeat = Toolbox._repeat(a.optional('repeat') ?? _once);
-      final (date, time, end) = Toolbox._at(a['at']);
-      notes.addReminder(
-        path,
-        a['text'],
-        date,
-        time: time,
-        end: end,
-        repeat: repeat,
-        today: t.today,
-      );
-    }),
+    (t, a) =>
+        t._sameReminder(a['slug'], a.kind, a['text']) ??
+        t._write(t._path(a['slug'], a.kind), (path) {
+          final repeat = Toolbox._repeat(a.optional('repeat') ?? _once);
+          final (date, time, end) = Toolbox._at(a['at']);
+          notes.addReminder(
+            path,
+            a['text'],
+            date,
+            time: time,
+            end: end,
+            repeat: repeat,
+            today: t.today,
+          );
+        }),
     activity: Activity.writing,
     slimDescription: 'Add a reminder for a day, or a day and a time, in the note it belongs to.',
   ),
@@ -1039,6 +1038,16 @@ class Toolbox {
     ].join('; ');
   }
 
+  /// Not added when it repeats an open todo: a small model turns "Kahve
+  /// makinesini sipariş ettim" into that todo again instead of ticking it.
+  String _addTodo(String path, String text, DateTime? due) {
+    final slug = p.basenameWithoutExtension(path);
+    for (final (number, todo) in _openTodos(path)) {
+      if (_repeatsTodo(text, todo, slug)) return 'not added: it is already ${_tick(slug, number)}';
+    }
+    return _write(path, (path) => notes.addTodo(path, text, due: due, today: today));
+  }
+
   /// The note, then a line per open todo saying how to tick it: a small model
   /// does not keep that rule from the prompt (#601).
   String _readNote(String path) {
@@ -1212,6 +1221,24 @@ class Toolbox {
     return {'moved_to': _rel(toPath), 'archived_to': _rel(archived), 'entry': entry.text};
   }
 
+  /// Why a reminder [text] is not added to [slug]: the note already has it still
+  /// to come, and "erteleyelim" must move that one, not leave both.
+  String? _sameReminder(String slug, String? kind, String text) {
+    final path = _path(slug, kind);
+    if (!File(path).existsSync()) return null;
+    final stems = {for (final w in _words(text)) w.substring(0, 4)};
+    if (stems.isEmpty) return null;
+    final day = today ?? notes.localToday();
+    for (final r in notes.readNote(path).section('reminders')?.entries ?? const <NoteEntry>[]) {
+      if (r is! Reminder || r.repeat == null && r.date.isBefore(day)) continue;
+      if ({for (final w in _words(r.text)) w.substring(0, 4)}.containsAll(stems)) {
+        return "not added: '$slug' already has the reminder ${r.render().substring(2)}. "
+            "To move it: change_reminder(slug: '$slug', reminder: '${r.text}', at: the new day).";
+      }
+    }
+    return null;
+  }
+
   /// Moves the one reminder of [slug] whose line mentions [words] under the
   /// archive; with [change], adds it back with what [change] gives (#925).
   Map<String, Object?> _changeReminder(
@@ -1261,7 +1288,12 @@ class Toolbox {
 Reminder _oneReminder(Iterable<Reminder> reminders, String slug, String words) {
   final wanted = words.trim().toLowerCase();
   if (wanted.isEmpty) throw StateError('Pass a few words of the reminder.');
-  final matches = reminders.where((r) => r.render().toLowerCase().contains(wanted)).toList();
+  // Its words in any form too: "hakem heyeti başvurusu" finds "hakem heyetine başvur".
+  final stems = _words(words);
+  bool mentions(Reminder r) =>
+      r.render().toLowerCase().contains(wanted) ||
+      stems.isNotEmpty && stems.every((w) => _words(r.text).any((t) => _sameStem(w, t)));
+  final matches = reminders.where(mentions).toList();
   if (matches.length == 1) return matches.single;
   if (matches.length > 1) {
     throw StateError("${matches.length} reminders of '$slug' mention '$words'; pass more of it.");
@@ -1292,6 +1324,19 @@ const _common = {'that', 'this', 'with', 'from', 'have', 'been', 'were', 'will',
 /// Whether two words share a stem: their first four letters, which holds across
 /// Turkish suffixes and English endings ("koliler"/"koli", "panels"/"panel").
 bool _sameStem(String a, String b) => a.substring(0, 4) == b.substring(0, 4);
+
+/// Whether [text] says [todo] of note [slug] again: every word of the todo, at
+/// least two, and at most one word more besides the note's title ("sipariş et" /
+/// "sipariş etmek").
+bool _repeatsTodo(String text, String todo, String slug) {
+  final said = _words(text);
+  final open = _words(todo);
+  final title = _words(slug.replaceAll('-', ' '));
+  bool among(String w, List<String> words) => words.any((o) => _sameStem(w, o));
+  return open.length >= 2 &&
+      open.every((w) => among(w, said)) &&
+      said.where((w) => !among(w, open) && !among(w, title)).length <= 1;
+}
 
 /// The open todos of the note at [path], numbered as complete_todo counts them.
 List<(int, String)> _openTodos(String path) {

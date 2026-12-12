@@ -497,6 +497,21 @@ void main() {
     expect(slimSystemPrompt(today), isNot(contains('search the web')));
   });
 
+  test('an undated need is a todo, not an entry (#892)', () {
+    // "kedime kedi maması almam lazım" was filed as a note entry.
+    final prompt = systemPrompt(today);
+    expect(prompt, contains('with no day'));
+    expect(prompt, matches(RegExp(r'is a todo: add_todo.*never a note entry')));
+    expect(prompt, contains('almam lazım'));
+    // In the slim prompt the rule cost v12c six holdout cases.
+    expect(slimSystemPrompt(today), isNot(contains('with no day')));
+  });
+
+  test('what something requires is an entry, not a todo', () {
+    // ChatGPT turned "İki referans mektubu gerekiyor." into a todo.
+    expect(systemPrompt(today), contains('what something requires'));
+  });
+
   test('after a tool error the model fixes the call and goes on, in the user language', () {
     // v3: a failed related_notes ended in English, naming the tool, asking the
     // user what to do (#474).

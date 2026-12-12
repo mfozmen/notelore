@@ -198,6 +198,28 @@ void main() {
       expect(note(), contains('- 2026-10-21 08:30: Kahve siparişi\n'));
     });
 
+    test('the reminder is found by its words in any form, not one exact phrase (#946)', () {
+      call('add_reminder', {
+        'slug': 'alisveris',
+        'at': '2026-10-22 19:00',
+        'text': 'Tüketici hakem heyetine başvur',
+      });
+      final moved = call('change_reminder', {
+        'slug': 'alisveris',
+        'reminder': 'hakem heyeti başvurusu',
+        'at': '2026-10-23 19:00',
+      }) as Map;
+      expect(moved['reminder'], '- 2026-10-23 19:00: Tüketici hakem heyetine başvur');
+    });
+
+    test('adding a reminder the note already has asks to move it instead (#946)', () {
+      expect(
+        call('add_reminder', {'slug': 'alisveris', 'at': '2026-10-23 09:00', 'text': 'market'}),
+        startsWith("not added: 'alisveris' already has the reminder 2026-10-20 09:00: Market"),
+      );
+      expect(note(), isNot(contains('2026-10-23')));
+    });
+
     test('remove_reminder moves the one reminder to the archive', () {
       final removed = call('remove_reminder', {'slug': 'alisveris', 'reminder': 'Market'}) as Map;
       expect(removed['reminder'], '- 2026-10-20 09:00: Market');
@@ -542,6 +564,29 @@ void main() {
       endsWith('complete_todo({"slug":"ev-tasima","number":1})'),
     );
     expect(call('add_note_entry', {'slug': 'ev-tasima', 'text': 'Dolabı komşuya verdim.'}), 'ok');
+  });
+
+  test('a todo that repeats an open one is not added, and says how to tick it (#892)', () {
+    call('create_note', {'kind': 'project', 'title': 'Kafe Açılışı', 'lang': 'tr'});
+    call('add_todo', {'slug': 'kafe-acilisi', 'text': 'Kahve makinesini sipariş et'});
+    expect(
+      call('add_todo', {'slug': 'kafe-acilisi', 'text': 'Kahve makinesini sipariş etmek'}),
+      'not added: it is already open todo 1 of kafe-acilisi; when the user says it is done: '
+      'complete_todo({"slug":"kafe-acilisi","number":1})',
+    );
+    // The note's own title words are no new words.
+    call('create_note', {'kind': 'project', 'title': 'Home Studio'});
+    call('add_todo', {'slug': 'home-studio', 'text': 'Buy acoustic panels'});
+    expect(
+      call('add_todo', {'slug': 'home-studio', 'text': 'Buy acoustic panels for the home studio'}),
+      startsWith('not added: it is already open todo 1 of home-studio'),
+    );
+    // More than one new word, or a todo of one word, is a todo of its own.
+    call('add_todo', {'slug': 'kafe-acilisi', 'text': 'Kahve makinesini tamir için servisi ara'});
+    call('add_todo', {'slug': 'kafe-acilisi', 'text': 'Boyacıyı ara'});
+    call('add_todo', {'slug': 'kafe-acilisi', 'text': 'Boyacıyı ara'});
+    final text = call('read_note', {'slug': 'kafe-acilisi'})! as String;
+    expect('- [ ] '.allMatches(text).length, 4);
   });
 
   test('results carry the rule where it applies: how to tick an open todo, record a choice', () {
