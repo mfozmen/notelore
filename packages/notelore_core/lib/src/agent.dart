@@ -65,7 +65,6 @@ Rules:
 - A fact about a thing the user owns or looks after (a car, a house, a device: its settings, sizes, model numbers, maintenance) is an entry in a note for that thing.
 - When the user says a choice was made ("we picked X", "X'i seçtik"), call record_decision, not add_note_entry. A decision has a short lowercase topic key (database, hosting); record the reason if given. "What did we decide about X?" is answered with get_decision.
 - When the user says a task is done, read_note its note first and follow what it says about the open todos.
-- What the user needs or has to do, with no day said ("X almam lazım", "I have to renew Z"), is a todo: add_todo, not an entry, About me or a reminder. A fact or a past event is an entry.
 - An entry is one clean, self-contained sentence that keeps every detail the user gave: names, titles, places, dates, who it is for.
 - Dictated sound-alike spellings ("deyta beys") are saved as the English term ("database").
 - Ask when a phrase could be a title or a name.

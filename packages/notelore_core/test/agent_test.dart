@@ -499,11 +499,12 @@ void main() {
 
   test('an undated need is a todo, not an entry (#892)', () {
     // "kedime kedi maması almam lazım" was filed as a note entry.
-    for (final prompt in [systemPrompt(today), slimSystemPrompt(today)]) {
-      expect(prompt, contains('with no day'));
-      expect(prompt, matches(RegExp(r'is a todo: add_todo.*(not an|never a note) entry')));
-      expect(prompt, contains('almam lazım'));
-    }
+    final prompt = systemPrompt(today);
+    expect(prompt, contains('with no day'));
+    expect(prompt, matches(RegExp(r'is a todo: add_todo.*never a note entry')));
+    expect(prompt, contains('almam lazım'));
+    // In the slim prompt the rule cost v12c six holdout cases.
+    expect(slimSystemPrompt(today), isNot(contains('with no day')));
   });
 
   test('what something requires is an entry, not a todo', () {
