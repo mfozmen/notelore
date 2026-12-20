@@ -103,7 +103,7 @@ jobs:
       - name: Claude review
         id: review
         continue-on-error: true
-        uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6  # v1.0.293
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1.0.298
         with:
           # Subscription auth. Do NOT add an Anthropic API key here.
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -337,7 +337,7 @@ jobs:
           steps.paths.outputs.touched == 'true' ||
           steps.range.outputs.previous_verdict == 'CRITICAL'
         continue-on-error: true
-        uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6  # v1.0.293
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1.0.298
         with:
           # Subscription auth. Do NOT add an Anthropic API key here.
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
