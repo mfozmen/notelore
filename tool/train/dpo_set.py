@@ -178,8 +178,8 @@ MIXED_LISTS = [
         ("Weeknight dinner idea: sesame noodles.", "recipes", "sesame noodles"),
         ("I want to go to Zanzibar one day.", "places", "Zanzibar"),
     ]),
-    ("tr", {"books": "Kitap Rafım", "films": "Film Arşivim", "recipes": "Pratik Yemekler", "places": "Görülecek Yerler"}, [
-        ("Dün Saatleri Ayarlama Enstitüsü'ne başladım.", "books", "Saatleri Ayarlama"),
+    ("tr", {"books": "Kitap Rafım", "films": "Film Kutusu", "recipes": "Pratik Yemekler", "places": "Görülecek Yerler"}, [
+        ("Dün Tutunamayanlar'a başladım.", "books", "Tutunamayanlar"),
         ("Hafta sonu izlenecek: Selvi Boylum Al Yazmalım.", "films", "Selvi Boylum"),
         ("Pratik yemek fikri: patlıcanlı makarna.", "recipes", "patlıcanlı makarna"),
         ("Görmek istediğim yer: İshak Paşa Sarayı.", "places", "İshak Paşa"),
