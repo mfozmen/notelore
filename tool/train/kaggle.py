@@ -37,6 +37,7 @@ import time
 STARTED = time.monotonic()
 # 11 of Kaggle's 12 hours: an evaluation (~30 min) may still run on the stopping step.
 DATA, RUN, HOURS = "train-v13.jsonl", "v13", 11
+BASE = "Qwen/Qwen3-4B-Instruct-2507"
 
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # one T4: the 4-bit model fits, and nothing is split
 subprocess.run(
@@ -47,7 +48,7 @@ subprocess.run(
 
 from huggingface_hub import snapshot_download  # noqa: E402 (installed above)
 
-base = snapshot_download("Qwen/Qwen3-4B-Instruct-2507", local_dir="/tmp/base")  # outside the saved output
+base = snapshot_download(BASE, local_dir="/tmp/base")  # outside the saved output
 data = glob.glob(f"/kaggle/input/**/{DATA}", recursive=True)[0]
 sys.path.insert(0, os.path.dirname(glob.glob("/kaggle/input/**/finetune.py", recursive=True)[0]))
 import finetune  # noqa: E402
