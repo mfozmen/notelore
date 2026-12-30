@@ -497,6 +497,11 @@ void main() {
     expect(slimSystemPrompt(today), isNot(contains('search the web')));
   });
 
+  test("a relative's birthday is an entry in their family note, not About me", () {
+    // "Halam Nermin'in doğum günü 14 Mart'ta" went to About me beside a Relatives note.
+    expect(systemPrompt(today), contains('A dated detail about someone in their life'));
+  });
+
   test('an undated need is a todo, not an entry (#892)', () {
     // "kedime kedi maması almam lazım" was filed as a note entry.
     final prompt = systemPrompt(today);
